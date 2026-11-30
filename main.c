@@ -6,8 +6,8 @@
 typedef struct
 {
     char name[50];
-    char type[3];
-    char desc[100];
+    char type[6];
+    char desc[50];
     int dimension;
     char EDGE_WEIGHT_TYPE[20];
     float NODE_COORD_SECTION[100][2];
@@ -21,7 +21,8 @@ void lire_ligne(char *fgetsortie, char *sortie)
         i++;
     }
 
-    i++; //on ne veut pas le :
+    i++; // on ne veut pas le :
+    i++; // ni l'espace
     while (fgetsortie[i] != '\n' && fgetsortie[i] != '\0')
     {
         sortie[j++] = fgetsortie[i];
@@ -30,11 +31,10 @@ void lire_ligne(char *fgetsortie, char *sortie)
     sortie[j] = '\0';
 }
 
-
 void read_instance(Instance *instance, FILE *file)
 {
     int i;
-    char c[100];
+    char c[50];
 
     lire_ligne(fgets(c, 50, file), instance->name);
     lire_ligne(fgets(c, 50, file), instance->type);
@@ -42,17 +42,26 @@ void read_instance(Instance *instance, FILE *file)
     lire_ligne(fgets(c, 50, file), c);
     instance->dimension = atoi(c);
     lire_ligne(fgets(c, 50, file), instance->EDGE_WEIGHT_TYPE);
-    
-    fgets(c, 20, file);
+
+    fgets(c, 50, file);
     while (strcmp(c, "NODE_COORD_SECTION\n") != 0)
     {
-        fgets(c, 20, file);
+        fgets(c, 50, file);
     }
-    while (strcmp(c, "EOF\n"))
+
+    float x, y;
+
+    while (fgets(c, 50, file) != NULL && strcmp(c, "EOF"))
     {
-        fscanf(file, "%d %f %f\n", &i, &instance->NODE_COORD_SECTION[i][0], &instance->NODE_COORD_SECTION[i][1]);
-        printf("get: %s", c);
-        fgets(c, 20, file);
+
+        if (sscanf(c, "%d %f %f", &i, &x, &y) == 3)
+        {
+            if (i >= 1 && i <= 100)
+            {
+                instance->NODE_COORD_SECTION[i - 1][0] = x;
+                instance->NODE_COORD_SECTION[i - 1][1] = y;
+            }
+        }
     }
 }
 
@@ -70,6 +79,7 @@ int main()
 
     read_instance(&inst, file);
     printf("Instance Name: %s\n", inst.name);
+    printf("instance type: %s\n", inst.type);
     printf("Instance Description: %s\n", inst.desc);
     printf("Instance Dimension: %d\n", inst.dimension);
     printf("Instance Edge Weight Type: %s\n", inst.EDGE_WEIGHT_TYPE);
