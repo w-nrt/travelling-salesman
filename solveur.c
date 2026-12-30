@@ -3,12 +3,12 @@
 #include <string.h>
 #include <math.h>
 #include <dirent.h> // LINUX, PG POUR WINDOWS
+#include "tsp_solver.h"
 
 // Car je code sur windows mais je veux que ça marche sur linux aussi.
-
 #define FILE_DIR "instances_projet"
 
-typedef struct TSPLIB
+/*typedef struct TSPLIB
 {
   char name[20]; // Tous seront des char, si certains doivent être transformés en autre chose (ex: Dimension) alors ça sera fait.
   char type[4];  // Chaque 'type' est égal à: 'TSP', or on lui donne 4 et non pas 3 car dans le code plus tard, on lui donnera un bout vide à la fin, donc il nous faut 4.
@@ -17,26 +17,13 @@ typedef struct TSPLIB
   char edge_weight_type[7];
   float node_coord_section[100][2]; // On a deux flottants par ligne, exactement comme dans berlin52.tsp.
   struct TSPLIB *next;
-} TSPLIB;
+} TSPLIB;*/
 
 int nb_coord = 0; // Variable globale qui Permettra d'avoir le nombre de coordonnées pour pouvoir faire des tableaux avec.
 float dist_parcourue = 0;
 
-void lire_ligne(char *fgetsortie, char *sortie);
-void read_instance(TSPLIB *instance, FILE *fichier);
-int compter_nombre_de_fichiers(const char *repertoire);
-void instance_printer(TSPLIB *instance);
-void loop_printer(float tableau[][2], int i, int j, float dist, float dist_totale);
-void dist_totale_printer(float tab_dist[], int nb_coord);
-float dist_euclidienne(float a, float b, float c, float d);
-float dist_euclidienne_arrondie(float a, float b, float c, float d);
-float dist_manhattan(float a, float b, float c, float d);
-void tab_de_coords(TSPLIB *instance, float tab_coords[][2], int nb_coord);
-void plus_proche_voisin(float tableau[][2], float tab_dist[], int nb_coord, float (*predicat)(float, float, float, float));
-void inserer_pair(float tableau[][2], int nb_coord, float pair[][2], int position);
-void or_opt(float tableau[][2], int nb_coord, float (*predicat)(float, float, float, float));
-void two_opt(float tableau[][2], float tab_dist[], int nb_coord, float (*predicat)(float, float, float, float));
-
+// gcc solveur.c -Wall -Wextra -o a -lm
+// gcc solveur.c -L. -ltspsolver -Wall -Wextra -o a -lm
 int main()
 {
   // en dessous de cette ligne, temporaire
@@ -241,27 +228,14 @@ void plus_proche_voisin(float tableau[][2], float tab_dist[], int nb_coord, floa
     temp = tableau[k][1];
     tableau[k][1] = tableau[i + 1][1];
     tableau[i + 1][1] = temp;
-    // loop_printer(tableau,i,i+1,dist,dist_totale);
+    loop_printer(tableau,i,i+1,dist,dist_totale);
   }
   // Dernière boucle: On doit revenir au tout premier element et compter cette distance.
   dist = (predicat(tableau[nb_coord - 1][0], tableau[nb_coord - 1][1], tableau[0][0], tableau[0][1]));
   dist_totale = dist_totale + dist;
   tab_dist[nb_coord - 1] = dist;
   dist_parcourue = dist_totale;
-  // loop_printer(tableau,nb_coord-1,0,dist,dist_totale);
-}
-
-void inserer_pair(float tableau[][2], int nb_coord, float pair[][2], int position) // pas opti + stack overflow
-{
-  for (int i = nb_coord - 1; i >= position; i--)
-  {
-    tableau[i + 2][0] = tableau[i][0];
-    tableau[i + 2][1] = tableau[i][1];
-  }
-  tableau[position][0] = pair[0][0];
-  tableau[position][1] = pair[0][1];
-  tableau[position + 1][0] = pair[1][0];
-  tableau[position + 1][1] = pair[1][1];
+  loop_printer(tableau,nb_coord-1,0,dist,dist_totale);
 }
 
 void or_opt(float tableau[][2], int nb_coord, float (*predicat)(float, float, float, float)) // a revoir, autofilled asf
@@ -423,6 +397,5 @@ void two_opt(float tableau[][2], float tab_dist[], int nb_coord, float (*predica
         }
       }
     }
-  //  printf("Testodest\n");
   }
 }
