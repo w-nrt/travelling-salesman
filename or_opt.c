@@ -2,50 +2,61 @@
 
 void or_opt(float tableau[][2], int nb_coord, float (*predicat)(float, float, float, float))
 {
-    float dist, optimal_dist = 0, tableau_optimal[nb_coord][2];
-    int position_pair = 1; // 1 car on ne touche jamais au point de départ
-    int pos_a, pos_b;      // Les deux positions qui remplacent current_pair
+    float dist, optimal_dist;
+    float tableau_optimal[nb_coord][2];
+    int position_pair = 1; // 1 car on ne touche jamais au point de départ (indice 0)
+    int pos_a, pos_b;
 
     dist = calc_dist_tot(tableau, nb_coord, predicat);
     optimal_dist = dist;
 
     // Le tableau optimal est le tableau par défaut au début
-    for (int i = 0; i < nb_coord; i++)
+    for (int k = 0; k < nb_coord; k++)
     {
-        tableau_optimal[i][0] = tableau[i][0];
-        tableau_optimal[i][1] = tableau[i][1]; 
+        tableau_optimal[k][0] = tableau[k][0];
+        tableau_optimal[k][1] = tableau[k][1];
     }
 
-    // on procède aux insertions des paires de la façon suivante:
-     
-    for (int i = 0; i < nb_coord / 2; i++)
+    // On teste chaque paire consécutive (de l'indice 1 jusqu'à nb_coord - 2)
+    while (position_pair < nb_coord - 1)
     {
-        //on utilise les indices de la pair
-        pos_a = position_pair;
-        pos_b = position_pair + 1;
-
-        for (int j = 0; j < nb_coord - 2; j++)
+        // On teste chaque position d'insertion j (en commençant à 1 pour préserver l'indice 0)
+        for (int j = 1; j < nb_coord - 1; j++)
         {
-           
-            inserer_oropt(pos_a, pos_b, j, nb_coord, tableau);
+            // On part toujours du meilleur tableau connu avant de tester un nouveau mouvement
+            for (int k = 0; k < nb_coord; k++)
+            {
+                tableau[k][0] = tableau_optimal[k][0];
+                tableau[k][1] = tableau_optimal[k][1];
+            }
 
-            if ((dist = calc_dist_tot(tableau, nb_coord, predicat)) < optimal_dist)
+            pos_a = position_pair;
+            pos_b = position_pair + 1;
+
+            inserer_oropt(&pos_a, &pos_b, j, nb_coord, tableau);
+
+            dist = calc_dist_tot(tableau, nb_coord, predicat);
+            if (dist < optimal_dist)
             {
                 optimal_dist = dist;
-            
-        }
-// Le tableau principal devient le tableau optimal a chaque fin d'étape pour trouver la prochaine position la plus optimale
 
-for (int i = 0; i < nb_coord; i++)
-    {
-        tableau[i][0] = tableau_optimal[i][0];
-        tableau[i][1] = tableau_optimal[i][1]; 
-    }
+                // NE PAS OUBLIER : sauvegarder le nouveau meilleur tableau !
+                for (int k = 0; k < nb_coord; k++)
+                {
+                    tableau_optimal[k][0] = tableau[k][0];
+                    tableau_optimal[k][1] = tableau[k][1];
+                }
+            }
+        }
         position_pair++;
     }
 
-printf("La distance optimale est de: %lf\n",  optimal_dist);
+    // On remet le meilleur résultat final dans tableau pour que le main puisse l'utiliser
+    for (int k = 0; k < nb_coord; k++)
+    {
+        tableau[k][0] = tableau_optimal[k][0];
+        tableau[k][1] = tableau_optimal[k][1];
+    }
 
-}
-
+    printf("La distance optimale est de : %f\n", optimal_dist);
 }
