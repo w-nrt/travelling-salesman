@@ -38,4 +38,6 @@ void inserer_oropt(int *pos_a, int *pos_b, int n, int nb_coord, float tab[][2])
     // Mettre à jour les positions
     *pos_a = n;
     *pos_b = n + 1;
+
+    printf("Insertion effectuée : (%f, %f) et (%f, %f) insérés à la position %d\n", pa[0], pa[1], pb[0], pb[1], n);
 }

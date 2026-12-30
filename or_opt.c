@@ -10,12 +10,15 @@ void or_opt(float tableau[][2], int nb_coord, float (*predicat)(float, float, fl
     dist = calc_dist_tot(tableau, nb_coord, predicat);
     optimal_dist = dist;
 
+    printf("Distance initiale : %f\n", dist);
+
     // Le tableau optimal est le tableau par défaut au début
     for (int k = 0; k < nb_coord; k++)
     {
         tableau_optimal[k][0] = tableau[k][0];
         tableau_optimal[k][1] = tableau[k][1];
     }
+
 
     // On teste chaque paire consécutive (de l'indice 1 jusqu'à nb_coord - 2)
     while (position_pair < nb_coord - 1)
@@ -50,6 +53,8 @@ void or_opt(float tableau[][2], int nb_coord, float (*predicat)(float, float, fl
         }
         position_pair++;
     }
+
+
 
     // On remet le meilleur résultat final dans tableau pour que le main puisse l'utiliser
     for (int k = 0; k < nb_coord; k++)

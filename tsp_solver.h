@@ -20,8 +20,6 @@ typedef struct TSPLIB
   float (*node_coord_section)[2]; //Tableau dynamique, on alloue l'espace proprement pendant la lecture dans read_instance.c avec un malloc
 } TSPLIB;
 
-int nb_coord = 0; // Variable globale qui Permettra d'avoir le nombre de coordonnées pour pouvoir faire des tableaux avec.
-
 void lire_ligne(char *fgetsortie, char *sortie);
 int read_instance(TSPLIB *instance, FILE *fichier);
 int compter_nombre_de_fichiers(const char *repertoire);
@@ -36,7 +34,7 @@ void plus_proche_voisin(float tableau[][2], float tab_dist[], int nb_coord, floa
 void random_voisin(float tableau[][2], float tab_dist[], int nb_coord, float (*predicat)(float, float, float, float));
 void or_opt(float tableau[][2], int nb_coord, float (*predicat)(float, float, float, float));
 void two_opt(float tableau[][2], float tab_dist[], int nb_coord, float (*predicat)(float, float, float, float));
-void inserer_oropt(int pos_a, int pos_b, int n, int nb_coord, float tab[][2]);
+void inserer_oropt(int *pos_a, int *pos_b, int n, int nb_coord, float tab[][2]);
 float calc_dist_tot(float tab[][2], int nb_coord, float (*predicat)(float, float, float, float));
 void tsp_mega_solver(char instance_tsp, void (*solution_initiale)(float,float,int,float), void (*type_mouvement)(float,float,int,float), float (*type_distance)(float, float, float, float));
 

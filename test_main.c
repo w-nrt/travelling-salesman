@@ -3,7 +3,7 @@
 int main(void)
 {
     TSPLIB instance;
-    FILE *fichier = fopen("instances_projet/pcb3038.tsp", "r");
+    FILE *fichier = fopen("instances_projet/berlin52.tsp", "r");
 
     if (fichier == NULL)
     {
@@ -33,6 +33,12 @@ int main(void)
                instance.node_coord_section[i][1]);
     }
 
+
+    or_opt(instance.node_coord_section, instance.dimension, dist_euclidienne);
+    //dist_totale_printer(instance.node_coord_section, instance.dimension);
+
     free(instance.node_coord_section);
     return 0;
 }
+
+//gcc -Wall -Wextra test_main.c read_instance.c lire_ligne.c or_opt.c dist_euclidienne.c calc_dist_tot.c inserer_oropt.c  -o a -lm
